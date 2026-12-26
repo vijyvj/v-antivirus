@@ -5,6 +5,7 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -13,6 +14,7 @@ import android.provider.Settings
 import android.text.format.DateUtils
 import android.view.View
 import android.view.WindowInsets
+import android.view.WindowInsetsController
 import android.view.WindowManager
 import android.widget.Button
 import android.widget.ListView
@@ -33,6 +35,7 @@ class MainActivity : Activity() {
     private var findings = listOf<Finding>()
     private var note = ""
     private var busy = false
+    private var shownMode = 0
     @Volatile private var closed = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -47,6 +50,7 @@ class MainActivity : Activity() {
             WindowInsets.CONSUMED
         }
         actionBar?.hide()
+        showStatusBarIcons()
         status = findViewById(R.id.status)
         detail = findViewById(R.id.detail)
         bar = findViewById(R.id.bar)
@@ -74,6 +78,23 @@ class MainActivity : Activity() {
         DailyJob.schedule(this)
         showReady()
         if (definitions.due) updateLists() else lookForNewVersion()
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        // Dark mode was switched, so start again with the other colours. A
+        // running scan is more important, so leave that alone.
+        val dark = newConfig.uiMode and Configuration.UI_MODE_NIGHT_MASK
+        if (dark != shownMode && !busy) recreate()
+    }
+
+    /** Dark icons on a light screen, and the other way round. */
+    private fun showStatusBarIcons() {
+        shownMode = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
+        val light = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
+            WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+        val wanted = if (shownMode == Configuration.UI_MODE_NIGHT_YES) 0 else light
+        window.insetsController?.setSystemBarsAppearance(wanted, light)
     }
 
     override fun onResume() {
