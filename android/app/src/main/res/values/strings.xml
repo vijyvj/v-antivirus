@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">V Antivirus</string>
+    <string name="scan_apps">Scan apps</string>
+    <string name="scan_files">Scan files</string>
+    <string name="update">Update threat lists</string>
+    <string name="allow_updates">Allow app updates</string>
+</resources>

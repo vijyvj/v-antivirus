@@ -1,1 +1,5 @@
 __pycache__/
+*.jks
+*.keystore
+signing.properties
+android/screens/
