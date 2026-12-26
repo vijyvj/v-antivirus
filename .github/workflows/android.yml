@@ -40,12 +40,6 @@ jobs:
           disable-animations: true
           working-directory: android
           script: bash phone-test.sh
-      - name: Print the pictures
-        if: always()
-        run: |
-          for f in android/screens/*.png; do
-            echo "PICTURE $(basename "$f")"; base64 -w 1000 "$f"; echo "~~~"
-          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:

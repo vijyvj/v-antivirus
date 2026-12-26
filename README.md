@@ -1,6 +1,7 @@
 # V Antivirus
 
-A second virus scanner for your own Windows laptop. Keep Microsoft Defender
+A second virus scanner for your own Windows laptop. There is also an
+[Android version](android/README.md). Keep Microsoft Defender
 switched on. V Antivirus checks files when you ask it to; it does not watch
 the laptop all the time.
 
