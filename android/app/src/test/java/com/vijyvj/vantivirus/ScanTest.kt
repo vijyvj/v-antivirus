@@ -4,6 +4,8 @@ import java.io.ByteArrayOutputStream
 import java.io.DataOutputStream
 import java.io.File
 import java.io.IOException
+import java.net.ServerSocket
+import kotlin.concurrent.thread
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
@@ -85,20 +87,20 @@ class ScanTest {
     }
 
     @Test fun triesAgainWhenTheServerIsBusy() {
-        val server = com.sun.net.httpserver.HttpServer.create(java.net.InetSocketAddress("127.0.0.1", 0), 0)
-        var visits = 0
-        server.createContext("/") {
-            visits++
-            it.sendResponseHeaders(if (visits == 1) 503 else 200, 0)
-            it.responseBody.use { body -> body.write("hello".toByteArray()) }
-        }
-        server.start()
-        try {
-            val data = download("http://127.0.0.1:${server.address.port}/")
+        val answers = listOf("503 Busy", "200 OK")
+        ServerSocket(0).use { server ->
+            val visits = thread {
+                for (answer in answers) server.accept().use { visitor ->
+                    val request = visitor.getInputStream().bufferedReader()
+                    while (!request.readLine().isNullOrEmpty()) Unit
+                    visitor.getOutputStream().write(
+                        "HTTP/1.1 $answer\r\nContent-Length: 5\r\nConnection: close\r\n\r\nhello".toByteArray()
+                    )
+                }
+            }
+            val data = download("http://127.0.0.1:${server.localPort}/")
+            visits.join()
             assertEquals("hello", data.decodeToString())
-            assertEquals(2, visits)
-        } finally {
-            server.stop(0)
         }
     }
 
