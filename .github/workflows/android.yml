@@ -17,8 +17,8 @@ jobs:
       matrix:
         api: [30, 36]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 21
@@ -40,6 +40,12 @@ jobs:
           disable-animations: true
           working-directory: android
           script: bash phone-test.sh
+      - name: Print the pictures
+        if: always()
+        run: |
+          for f in android/screens/*.png; do
+            echo "PICTURE $(basename "$f")"; base64 -w 1000 "$f"; echo "END"
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:

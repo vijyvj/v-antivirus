@@ -4,7 +4,9 @@ set -euo pipefail
 
 app=com.vijyvj.vantivirus
 mkdir -p screens
-gradle --console=plain testDebugUnitTest connectedDebugAndroidTest installDebug
+gradle --console=plain testDebugUnitTest connectedDebugAndroidTest
+# The tests remove the app when they finish, so install it again.
+gradle --console=plain installDebug
 
 picture() { adb exec-out screencap -p > "screens/$1.png"; }
 

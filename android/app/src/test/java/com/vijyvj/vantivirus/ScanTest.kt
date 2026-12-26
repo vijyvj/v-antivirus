@@ -84,6 +84,24 @@ class ScanTest {
         assertEquals(1, definitions.load().files.count)
     }
 
+    @Test fun triesAgainWhenTheServerIsBusy() {
+        val server = com.sun.net.httpserver.HttpServer.create(java.net.InetSocketAddress("127.0.0.1", 0), 0)
+        var visits = 0
+        server.createContext("/") {
+            visits++
+            it.sendResponseHeaders(if (visits == 1) 503 else 200, 0)
+            it.responseBody.use { body -> body.write("hello".toByteArray()) }
+        }
+        server.start()
+        try {
+            val data = download("http://127.0.0.1:${server.address.port}/")
+            assertEquals("hello", data.decodeToString())
+            assertEquals(2, visits)
+        } finally {
+            server.stop(0)
+        }
+    }
+
     /** Set DEFINITIONS to the output of tools/definitions.py to run this one. */
     @Test fun readsTheRealLists() {
         val folder = System.getenv("DEFINITIONS") ?: return

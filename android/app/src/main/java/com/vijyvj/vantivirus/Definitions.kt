@@ -10,12 +10,28 @@ import org.json.JSONObject
 
 const val REPOSITORY = "https://raw.githubusercontent.com/vijyvj/v-antivirus/"
 
+/** Downloads one file. GitHub is sometimes busy for a moment, so it tries 3 times. */
 fun download(address: String, limit: Int = 64 * 1024 * 1024): ByteArray {
+    for (pause in listOf(2_000L, 6_000L)) {
+        try {
+            return downloadOnce(address, limit)
+        } catch (_: ServerBusy) {
+            Thread.sleep(pause)
+        }
+    }
+    return downloadOnce(address, limit)
+}
+
+private class ServerBusy(code: Int) : IOException("The server answered $code")
+
+private fun downloadOnce(address: String, limit: Int): ByteArray {
     val connection = URL(address).openConnection()
     connection.connectTimeout = 30_000
     connection.readTimeout = 30_000
-    if (connection is HttpURLConnection && connection.responseCode != 200) {
-        throw IOException("The server answered ${connection.responseCode}")
+    if (connection is HttpURLConnection) {
+        val code = connection.responseCode
+        if (code == 429 || code >= 500) throw ServerBusy(code)
+        if (code != 200) throw IOException("The server answered $code")
     }
     return connection.getInputStream().use { input ->
         val data = input.readNBytesCompat(limit + 1)
